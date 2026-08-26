@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone, timedelta
 from app.database import get_db
-from app.models import User, MasteryScore, LearnerProfile, Skill, AssessmentAttempt, RetentionRecord
+from app.models import User, MasteryScore, LearnerProfile, Skill, AssessmentAttempt, RetentionRecord, LearningSession
 from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/progress", tags=["Progress & Readiness Engine"])

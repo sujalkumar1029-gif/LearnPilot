@@ -18,6 +18,7 @@ class TokenResponse(BaseModel):
     user_id: str
     email: str
     full_name: str
+    student_id: Optional[str] = None
     xp: int = 0
     streak: int = 0
     level: int = 1
@@ -26,8 +27,12 @@ class TokenResponse(BaseModel):
 class UserOut(BaseModel):
     id: str
     email: str
+    username: Optional[str] = None
+    student_id: str
     full_name: str
     role: str
+    account_type: str = "Student"
+    account_status: str = "Active"
     xp: int = 0
     streak: int = 0
     level: int = 1
@@ -36,6 +41,111 @@ class UserOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+# Academic Profile Schemas
+class AcademicProfileUpdate(BaseModel):
+    degree: Optional[str] = None
+    college: Optional[str] = None
+    branch: Optional[str] = None
+    current_year: Optional[str] = None
+    current_semester: Optional[str] = None
+    cgpa: Optional[float] = None
+    target_cgpa: Optional[float] = None
+    graduation_year: Optional[str] = None
+    academic_goals_json: Optional[List[str]] = None
+    target_examinations_json: Optional[List[str]] = None
+
+class AcademicProfileOut(BaseModel):
+    id: str
+    user_id: str
+    degree: Optional[str] = "B.Tech"
+    college: Optional[str] = "Computer Science Institute"
+    branch: Optional[str] = "Computer Science & Engineering"
+    current_year: Optional[str] = "3rd Year"
+    current_semester: Optional[str] = "6th Semester"
+    cgpa: Optional[float] = 8.5
+    target_cgpa: Optional[float] = 9.0
+    graduation_year: Optional[str] = "2027"
+    academic_goals_json: List[str] = []
+    target_examinations_json: List[str] = []
+
+    class Config:
+        from_attributes = True
+
+# AI Preferences Schemas
+class AIPreferencesUpdate(BaseModel):
+    learning_pace: Optional[str] = None
+    difficulty: Optional[str] = None
+    explanation_style: Optional[str] = None
+    language: Optional[str] = None
+    personalized_recommendations: Optional[bool] = None
+    weak_topic_detection: Optional[bool] = None
+    daily_planning: Optional[bool] = None
+    ai_study_assistant: Optional[bool] = None
+    exam_mode: Optional[bool] = None
+    career_recommendations: Optional[bool] = None
+
+class AIPreferencesOut(BaseModel):
+    id: str
+    user_id: str
+    learning_pace: str = "Normal"
+    difficulty: str = "Intermediate"
+    explanation_style: str = "Example-based"
+    language: str = "English"
+    personalized_recommendations: bool = True
+    weak_topic_detection: bool = True
+    daily_planning: bool = True
+    ai_study_assistant: bool = True
+    exam_mode: bool = False
+    career_recommendations: bool = True
+
+    class Config:
+        from_attributes = True
+
+# User Settings Schemas
+class UserSettingsUpdate(BaseModel):
+    appearance_theme: Optional[str] = None
+    email_notifications: Optional[bool] = None
+
+class UserSettingsOut(BaseModel):
+    id: str
+    user_id: str
+    appearance_theme: str = "dark"
+    email_notifications: bool = True
+
+    class Config:
+        from_attributes = True
+
+# Security & Account Schemas
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=6)
+
+class SessionOut(BaseModel):
+    id: str
+    device_info: str
+    ip_address: str
+    location: str
+    is_active: bool
+    login_time: datetime
+
+    class Config:
+        from_attributes = True
+
+class OnboardingWizardSubmit(BaseModel):
+    full_name: str
+    degree: str
+    college: str
+    branch: str
+    current_year: str
+    current_semester: str
+    goals: List[str]
+    current_skills: List[str]
+    daily_study_hours: float
+    preferred_language: str
+    learning_pace: str
+    explanation_style: str
+    target_career: str
 
 # Profile Schemas
 class ProfileUpdate(BaseModel):

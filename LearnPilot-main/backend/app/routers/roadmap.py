@@ -8,13 +8,6 @@ from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/roadmap", tags=["Roadmap GPS"])
 
-@router.get("/current", response_model=LearningPathOut)
-def get_current_roadmap(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    path = db.query(LearningPath).filter(
-        LearningPath.user_id == current_user.id,
-        LearningPath.is_active == True
-    ).first()
-
 DESTINATION_TRACKS = {
     "AI / ML Engineer": ["Python", "NumPy/Pandas", "Probability", "Statistics", "Machine Learning", "ML Evaluation", "Deep Learning", "Deployment"],
     "Software Engineer": ["Python", "Data Structures", "Algorithms", "Object-Oriented Programming", "SQL", "Git", "Docker", "System Architecture"],

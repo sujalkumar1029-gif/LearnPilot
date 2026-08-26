@@ -37,9 +37,12 @@ wheels/
 
 # Database & Storage
 *.db
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
 learnpilot.db
+cloudflared.exe
 
 # Environment & Local Secrets
 .env

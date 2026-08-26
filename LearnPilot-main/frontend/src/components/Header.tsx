@@ -203,51 +203,80 @@ export default function Header({ activeTabTitle, onNavigate }: HeaderProps) {
             )}
 
             {isProfileOpen && user && (
-              <div className="absolute right-0 mt-2 w-56 bg-background border border-cardBorder rounded-2xl shadow-large p-2 z-50 animate-fade-in space-y-1">
+              <div className="absolute right-0 mt-2 w-64 bg-surface border border-cardBorder rounded-2xl shadow-large p-2 z-50 animate-fade-in space-y-1 text-xs">
+                {/* User Header Info Card */}
                 <div className="p-3 bg-surfaceElevated rounded-xl border border-cardBorder space-y-1 mb-1">
-                  <div className="text-xs font-extrabold text-textPrimary flex items-center gap-1.5">
-                    <UserCheck className="w-4 h-4 text-successGreen" /> {user.full_name}
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-primaryAccent via-secondaryAccent to-aiCyan flex items-center justify-center font-black text-white text-sm shadow-subtle shrink-0">
+                      {initials}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-black text-textPrimary truncate">{user.full_name}</div>
+                      <div className="text-[11px] text-textMuted truncate">{user.email}</div>
+                    </div>
                   </div>
-                  <div className="text-[10px] text-textMuted font-mono truncate">{user.email}</div>
-                  <div className="text-[10px] font-bold text-primaryAccent uppercase tracking-wider">{user.student_id || 'STU-2026-894'}</div>
+                  <div className="pt-2 border-t border-cardBorder/60 flex items-center justify-between text-[10px] font-mono">
+                    <span className="px-1.5 py-0.5 rounded bg-primaryAccent/15 text-primaryAccent font-bold">
+                      Account: {user.account_type || 'Student'}
+                    </span>
+                    <span className="text-textMuted font-bold">
+                      ID: {user.student_id || 'PILOT-732AB5'}
+                    </span>
+                  </div>
                 </div>
 
+                {/* Navigation Items */}
                 <button
-                  onClick={() => {
-                    onNavigate?.('profile');
-                    setIsProfileOpen(false);
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs font-semibold text-textSecondary hover:text-textPrimary hover:bg-surfaceHover rounded-xl transition-colors cursor-pointer"
+                  onClick={() => { onNavigate?.('profile'); setIsProfileOpen(false); }}
+                  className="w-full text-left px-3 py-2 font-medium text-textSecondary hover:text-textPrimary hover:bg-surfaceHover rounded-xl transition-colors flex items-center justify-between cursor-pointer"
                 >
-                  Pilot Credentials
+                  <span>My Profile</span>
                 </button>
                 <button
-                  onClick={() => {
-                    onNavigate?.('career');
-                    setIsProfileOpen(false);
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs font-semibold text-textSecondary hover:text-textPrimary hover:bg-surfaceHover rounded-xl transition-colors cursor-pointer"
+                  onClick={() => { onNavigate?.('academic-profile'); setIsProfileOpen(false); }}
+                  className="w-full text-left px-3 py-2 font-medium text-textSecondary hover:text-textPrimary hover:bg-surfaceHover rounded-xl transition-colors flex items-center justify-between cursor-pointer"
                 >
-                  Mission Control Career
+                  <span>Academic Profile</span>
                 </button>
                 <button
-                  onClick={() => {
-                    setIsAuthModalOpen(true);
-                    setIsProfileOpen(false);
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs font-semibold text-primaryAccent hover:bg-surfaceHover rounded-xl transition-colors cursor-pointer"
+                  onClick={() => { onNavigate?.('analytics'); setIsProfileOpen(false); }}
+                  className="w-full text-left px-3 py-2 font-medium text-textSecondary hover:text-textPrimary hover:bg-surfaceHover rounded-xl transition-colors flex items-center justify-between cursor-pointer"
                 >
-                  Switch Student Account
+                  <span>Learning Progress</span>
                 </button>
                 <button
-                  onClick={() => {
-                    logout();
-                    setIsProfileOpen(false);
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs font-semibold text-dangerRose hover:bg-dangerRose/10 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                  onClick={() => { onNavigate?.('settings-ai'); setIsProfileOpen(false); }}
+                  className="w-full text-left px-3 py-2 font-medium text-textSecondary hover:text-textPrimary hover:bg-surfaceHover rounded-xl transition-colors flex items-center justify-between cursor-pointer"
                 >
-                  <LogOut className="w-3.5 h-3.5" /> Sign Out
+                  <span>AI Learning Preferences</span>
                 </button>
+                <button
+                  onClick={() => { onNavigate?.('career'); setIsProfileOpen(false); }}
+                  className="w-full text-left px-3 py-2 font-medium text-textSecondary hover:text-textPrimary hover:bg-surfaceHover rounded-xl transition-colors flex items-center justify-between cursor-pointer"
+                >
+                  <span>Career GPS</span>
+                </button>
+                <button
+                  onClick={() => { onNavigate?.('settings'); setIsProfileOpen(false); }}
+                  className="w-full text-left px-3 py-2 font-medium text-textSecondary hover:text-textPrimary hover:bg-surfaceHover rounded-xl transition-colors flex items-center justify-between cursor-pointer"
+                >
+                  <span>Settings</span>
+                </button>
+                <button
+                  onClick={() => { onNavigate?.('settings-security'); setIsProfileOpen(false); }}
+                  className="w-full text-left px-3 py-2 font-medium text-textSecondary hover:text-textPrimary hover:bg-surfaceHover rounded-xl transition-colors flex items-center justify-between cursor-pointer"
+                >
+                  <span>Security</span>
+                </button>
+
+                <div className="pt-1 border-t border-cardBorder">
+                  <button
+                    onClick={() => { logout(); setIsProfileOpen(false); }}
+                    className="w-full text-left px-3 py-2 font-semibold text-dangerRose hover:bg-dangerRose/10 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" /> Sign Out
+                  </button>
+                </div>
               </div>
             )}
           </div>

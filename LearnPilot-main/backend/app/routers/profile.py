@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.models import User, LearnerProfile
-from app.schemas import ProfileUpdate, ProfileOut
 from app.dependencies import get_current_user
+from app.models import User, LearnerProfile, AcademicProfile
+from app.schemas import ProfileUpdate, ProfileOut, AcademicProfileUpdate, AcademicProfileOut
 
 router = APIRouter(prefix="/profile", tags=["Learner Profile"])
 
@@ -16,6 +16,52 @@ def get_profile(current_user: User = Depends(get_current_user), db: Session = De
         db.commit()
         db.refresh(profile)
     return profile
+
+@router.get("/academic", response_model=AcademicProfileOut)
+def get_academic_profile(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    academic = db.query(AcademicProfile).filter(AcademicProfile.user_id == current_user.id).first()
+    if not academic:
+        academic = AcademicProfile(user_id=current_user.id)
+        db.add(academic)
+        db.commit()
+        db.refresh(academic)
+    return academic
+
+@router.put("/academic", response_model=AcademicProfileOut)
+def update_academic_profile(
+    academic_in: AcademicProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    academic = db.query(AcademicProfile).filter(AcademicProfile.user_id == current_user.id).first()
+    if not academic:
+        academic = AcademicProfile(user_id=current_user.id)
+        db.add(academic)
+
+    if academic_in.degree is not None:
+        academic.degree = academic_in.degree
+    if academic_in.college is not None:
+        academic.college = academic_in.college
+    if academic_in.branch is not None:
+        academic.branch = academic_in.branch
+    if academic_in.current_year is not None:
+        academic.current_year = academic_in.current_year
+    if academic_in.current_semester is not None:
+        academic.current_semester = academic_in.current_semester
+    if academic_in.cgpa is not None:
+        academic.cgpa = academic_in.cgpa
+    if academic_in.target_cgpa is not None:
+        academic.target_cgpa = academic_in.target_cgpa
+    if academic_in.graduation_year is not None:
+        academic.graduation_year = academic_in.graduation_year
+    if academic_in.academic_goals_json is not None:
+        academic.academic_goals_json = academic_in.academic_goals_json
+    if academic_in.target_examinations_json is not None:
+        academic.target_examinations_json = academic_in.target_examinations_json
+
+    db.commit()
+    db.refresh(academic)
+    return academic
 
 @router.put("/me", response_model=ProfileOut)
 def update_profile(

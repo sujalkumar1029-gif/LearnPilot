@@ -46,22 +46,22 @@ export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
     {
       group: 'TELEMETRY & CAREER',
       items: [
-        { id: 'analytics', label: 'Knowledge Constellation', icon: BarChart3 },
-        { id: 'career', label: 'Mission Control Career', icon: Layers },
+        { id: 'analytics', label: 'Learning Progress', icon: BarChart3 },
+        { id: 'career', label: 'Career GPS', icon: Layers },
       ]
     },
     {
-      group: 'LOGBOOK & CREDENTIALS',
+      group: 'ACCOUNT & PROFILE',
       items: [
-        { id: 'mistakes', label: 'Mistake Logbook', icon: ShieldAlert, badge: 'AI Detect' },
-        { id: 'resources', label: 'Resource Radar', icon: Sparkles },
-        { id: 'profile', label: 'Pilot Credentials', icon: UserCheck },
+        { id: 'profile', label: 'My Profile', icon: UserCheck },
+        { id: 'academic-profile', label: 'Academic Profile', icon: Map },
+        { id: 'settings', label: 'Settings & Security', icon: Sliders },
       ]
     }
   ];
 
   return (
-    <aside className="w-64 bg-background border-r border-cardBorder flex flex-col min-h-screen shrink-0 z-40 select-none transition-colors duration-250">
+    <aside className="w-64 bg-surface border-r border-cardBorder flex flex-col min-h-screen shrink-0 z-40 select-none transition-colors duration-250">
       {/* Console Header */}
       <div className="p-4 border-b border-cardBorder flex items-center space-x-3 bg-surface">
         <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primaryAccent via-secondaryAccent to-aiCyan flex items-center justify-center text-white shadow-indigoGlow">
@@ -155,7 +155,7 @@ export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="p-3 border-t border-cardBorder text-[10px] font-mono text-textMuted flex justify-between items-center bg-background">
+      <div className="p-3 border-t border-cardBorder text-[10px] font-mono text-textMuted flex justify-between items-center bg-surface">
         <span>LEARNPILOT v4.0</span>
         <span className="text-successGreen flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-successGreen animate-ping" /> ONLINE

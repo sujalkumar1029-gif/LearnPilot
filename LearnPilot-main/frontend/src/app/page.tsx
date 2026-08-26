@@ -24,6 +24,10 @@ import ChallengesView from '../components/views/ChallengesView';
 import LeaderboardView from '../components/views/LeaderboardView';
 import AnalyticsView from '../components/views/AnalyticsView';
 
+import ProfileView from '../components/views/ProfileView';
+import CareerGPSView from '../components/views/CareerGPSView';
+import SettingsView from '../components/views/SettingsView';
+
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -31,7 +35,7 @@ export default function Home() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const tabTitles: Record<string, string> = {
-    'dashboard': 'GPS Master Dashboard',
+    'dashboard': 'GPS Cockpit Dashboard',
     'learn': 'Interactive Learning Engine',
     'practice': 'Adaptive Practice Engine',
     'ai-tutor': 'AI Tutor & 7 Learning Modes',
@@ -40,13 +44,17 @@ export default function Home() {
     'games': 'Educational Games Arena',
     'challenges': 'Daily Missions & Challenges',
     'leaderboard': 'Global XP Leaderboard',
-    'analytics': 'Learning Analytics & Skill Heatmap',
+    'analytics': 'Learning Progress & Analytics',
     'planner': 'AI Study Planner & Simulator',
-    'career': 'Career Roadmap & Skill Gaps',
+    'career': 'Career GPS',
     'mistakes': 'AI Mistake Notebook',
     'resources': 'Explainable AI Recommendations',
-    'profile': 'Skill Twin & Learner Profile',
-    'onboarding': 'AI Goal Onboarding',
+    'profile': 'My Profile',
+    'academic-profile': 'Academic Profile',
+    'settings': 'Account Settings',
+    'settings-ai': 'AI Learning Preferences',
+    'settings-security': 'Security & Passwords',
+    'onboarding': 'AI Cockpit Setup',
     'skill-graph': 'Skill Dependency Graph',
     'assessment': 'Diagnostic Assessment'
   };
@@ -134,13 +142,21 @@ export default function Home() {
       case 'planner':
         return <SimulatorView />;
       case 'career':
-        return <CareerReadinessView onNavigate={setActiveTab} />;
+        return <CareerGPSView />;
       case 'mistakes':
         return <MistakeNotebookView />;
       case 'resources':
         return <RecommendationsView />;
       case 'profile':
-        return <SkillTwinView />;
+        return <ProfileView initialTab="overview" />;
+      case 'academic-profile':
+        return <ProfileView initialTab="academic" />;
+      case 'settings':
+        return <SettingsView initialTab="appearance" />;
+      case 'settings-ai':
+        return <SettingsView initialTab="ai" />;
+      case 'settings-security':
+        return <SettingsView initialTab="security" />;
       case 'onboarding':
         return <OnboardingView onNavigate={setActiveTab} />;
       case 'skill-graph':

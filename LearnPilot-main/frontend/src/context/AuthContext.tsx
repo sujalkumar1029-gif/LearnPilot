@@ -7,12 +7,16 @@ export interface User {
   id: string;
   full_name: string;
   email: string;
+  username?: string;
   student_id?: string;
+  account_type?: string;
+  account_status?: string;
   role?: string;
   xp?: number;
   streak?: number;
   level?: number;
   onboarding_completed?: boolean;
+  created_at?: string;
   destination?: string;
   target_role?: string;
 }
@@ -51,7 +55,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: meData.id,
         full_name: meData.full_name,
         email: meData.email,
-        student_id: `PILOT-${meData.id.substring(0, 6).toUpperCase()}`,
+        username: meData.username || meData.email.split('@')[0],
+        student_id: meData.student_id || `PILOT-${meData.id.substring(0, 6).toUpperCase()}`,
+        account_type: meData.account_type || "Student",
+        account_status: meData.account_status || "Active",
         role: meData.role || "Learner",
         xp: meData.xp || 0,
         streak: meData.streak || 0,

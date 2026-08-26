@@ -6,11 +6,18 @@ from app.config import settings
 
 ALGORITHM = "HS256"
 
+from passlib.context import CryptContext
+
+pwd_context = CryptContext(schemes=["pbkdf2_sha256", "bcrypt"], deprecated="auto")
+
 def hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode()).hexdigest()
+    return pwd_context.hash(password[:72])
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return hash_password(plain_password) == hashed_password
+    if hashed_password.startswith("$pbkdf2-sha256$") or hashed_password.startswith("$2b$") or hashed_password.startswith("$2a$"):
+        return pwd_context.verify(plain_password[:72], hashed_password)
+    # Fallback check for existing SHA256 legacy hashes
+    return hashlib.sha256(plain_password.encode()).hexdigest() == hashed_password
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()

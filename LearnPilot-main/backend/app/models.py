@@ -13,19 +13,28 @@ def generate_uuid():
 def utc_now():
     return datetime.now(timezone.utc)
 
+def generate_student_id():
+    import random, string
+    suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+    return f"PILOT-{suffix}"
+
 # 1. Users
 class User(Base):
     __tablename__ = "users"
 
     id = Column(String(36), primary_key=True, default=generate_uuid)
     email = Column(String(255), unique=True, nullable=False, index=True)
+    username = Column(String(100), nullable=True)
+    student_id = Column(String(50), unique=True, nullable=False, default=generate_student_id)
     hashed_password = Column(String(255), nullable=False)
     full_name = Column(String(255), nullable=False)
     role = Column(String(50), default="learner")
+    account_type = Column(String(50), default="Student")
+    account_status = Column(String(50), default="Active")
     is_active = Column(Boolean, default=True)
     xp = Column(Integer, default=0)
     streak = Column(Integer, default=0)
-    last_active_date = Column(DateTime, nullable=True)
+    last_active_date = Column(DateTime, default=utc_now)
     level = Column(Integer, default=1)
     onboarding_completed = Column(Boolean, default=False)
     created_at = Column(DateTime, default=utc_now)
@@ -33,6 +42,10 @@ class User(Base):
 
     # Relationships
     profile = relationship("LearnerProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    academic_profile = relationship("AcademicProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    ai_preferences = relationship("AIPreferences", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    settings = relationship("UserSettings", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    session_history = relationship("UserSessionHistory", back_populates="user", cascade="all, delete-orphan")
     goals = relationship("Goal", back_populates="user", cascade="all, delete-orphan")
     mastery_scores = relationship("MasteryScore", back_populates="user", cascade="all, delete-orphan")
     assessment_attempts = relationship("AssessmentAttempt", back_populates="user", cascade="all, delete-orphan")
@@ -59,16 +72,96 @@ class LearnerProfile(Base):
     deadline = Column(String(100), nullable=True, default="6 months")
     weekly_hours = Column(Float, default=10.0)
     daily_learning_minutes = Column(Integer, default=30)
+    daily_study_target_hours = Column(Float, default=3.0)
+    preferred_learning_style = Column(String(100), default="Interactive & Practical")
+    preferred_explanation_style = Column(String(100), default="Example-based")
+    preferred_language = Column(String(50), default="English")
+    primary_skills_json = Column(JSON, default=list)
+    current_subjects_json = Column(JSON, default=list)
+    learning_goals_json = Column(JSON, default=list)
     current_skills_json = Column(JSON, default=list) # List of skill names/IDs known
     weak_skills_json = Column(JSON, default=list)    # List of weak skill names/IDs
     learning_preferences_json = Column(JSON, default=dict)
     learning_style_json = Column(JSON, default=list)
     confidence_level = Column(Float, default=0.7)
+    tasks_completed_count = Column(Integer, default=0)
+    problems_solved_count = Column(Integer, default=0)
+    courses_completed_count = Column(Integer, default=0)
     onboarding_completed = Column(Boolean, default=False)
     created_at = Column(DateTime, default=utc_now)
     updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     user = relationship("User", back_populates="profile")
+
+# 2b. Academic Profile
+class AcademicProfile(Base):
+    __tablename__ = "academic_profiles"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
+    degree = Column(String(255), nullable=True, default="B.Tech")
+    college = Column(String(255), nullable=True, default="Computer Science Institute")
+    branch = Column(String(255), nullable=True, default="Computer Science & Engineering")
+    current_year = Column(String(50), nullable=True, default="3rd Year")
+    current_semester = Column(String(50), nullable=True, default="6th Semester")
+    cgpa = Column(Float, nullable=True, default=8.5)
+    target_cgpa = Column(Float, nullable=True, default=9.0)
+    graduation_year = Column(String(50), nullable=True, default="2027")
+    academic_goals_json = Column(JSON, default=list)
+    target_examinations_json = Column(JSON, default=list)
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="academic_profile")
+
+# 2c. AI Preferences
+class AIPreferences(Base):
+    __tablename__ = "ai_preferences"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
+    learning_pace = Column(String(50), default="Normal") # Slow, Normal, Fast
+    difficulty = Column(String(50), default="Intermediate") # Beginner, Intermediate, Advanced, Challenging
+    explanation_style = Column(String(50), default="Example-based") # Short, Detailed, Technical, Example-based
+    language = Column(String(50), default="English") # English, Hindi, Hinglish
+    personalized_recommendations = Column(Boolean, default=True)
+    weak_topic_detection = Column(Boolean, default=True)
+    daily_planning = Column(Boolean, default=True)
+    ai_study_assistant = Column(Boolean, default=True)
+    exam_mode = Column(Boolean, default=False)
+    career_recommendations = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="ai_preferences")
+
+# 2d. User Settings
+class UserSettings(Base):
+    __tablename__ = "user_settings"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
+    appearance_theme = Column(String(20), default="dark") # dark, light, system
+    email_notifications = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="settings")
+
+# 2e. User Session History
+class UserSessionHistory(Base):
+    __tablename__ = "user_session_history"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    device_info = Column(String(255), default="Web Browser (Chrome/Edge)")
+    ip_address = Column(String(50), default="127.0.0.1")
+    location = Column(String(100), default="Local Client")
+    is_active = Column(Boolean, default=True)
+    login_time = Column(DateTime, default=utc_now)
+    last_seen = Column(DateTime, default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="session_history")
 
 # 3. Goals
 class Goal(Base):

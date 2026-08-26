@@ -7,7 +7,8 @@ from app.database import engine, Base
 from app.routers import (
     auth, profile, goals, skills, assessments,
     mastery, resources, recommendations, roadmap,
-    progress, projects, simulator, ai, mistakes, games
+    progress, projects, simulator, ai, mistakes, games,
+    ai_preferences, account
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -51,6 +52,8 @@ app.include_router(simulator.router, prefix=api_prefix)
 app.include_router(ai.router, prefix=api_prefix)
 app.include_router(mistakes.router, prefix=api_prefix)
 app.include_router(games.router, prefix=api_prefix)
+app.include_router(ai_preferences.router, prefix=api_prefix)
+app.include_router(account.router, prefix=api_prefix)
 
 @app.get("/health", tags=["Health Check"])
 def health_check():

@@ -13,6 +13,11 @@ from app.schemas import (
 )
 from app.dependencies import get_current_user
 from app.services.gemini_service import call_gemini_api
+from app.services.smart_ai_engine import (
+    generate_smart_tutor_response,
+    generate_smart_mode_response,
+    generate_smart_scan_learn
+)
 
 router = APIRouter(prefix="/ai", tags=["AI & Context-Aware Engine"])
 
@@ -103,11 +108,11 @@ def context_aware_tutor(
     ).first()
     p_mastery = int(prob_score.mastery_level * 100) if prob_score else 48
 
-    # Invoke Gemini AI if API Key is configured
+    # Invoke Gemini AI if API Key is configured & active
     system_instruction = (
         f"You are LearnPilot AI Tutor, an encouraging, highly knowledgeable AI mentor. "
         f"The student's target goal is '{user_goal}'. Their Probability mastery is {p_mastery}%. "
-        f"Answer their question clearly, accurately, and concisely."
+        f"Answer their question clearly, accurately, and concisely with practical explanations."
     )
     gemini_reply = call_gemini_api(prompt=msg.message, system_instruction=system_instruction)
     
@@ -118,28 +123,12 @@ def context_aware_tutor(
                 "user_goal": user_goal,
                 "probability_mastery_pct": p_mastery,
                 "current_user_name": current_user.full_name,
-                "ai_engine": "Google Gemini 1.5 Flash"
+                "ai_engine": "Google Gemini AI"
             }
         )
 
-    # Context-Aware Fallback Engine
-    user_text = msg.message.lower()
-    if "probability" in user_text:
-        reply = (
-            f"Because Probability is a fundamental prerequisite for your target Machine Learning evaluation "
-            f"and Deep Learning models, and your current Probability mastery is {p_mastery}%. Strengthening "
-            f"it now will accelerate your ML model evaluation confidence."
-        )
-    elif "statistics" in user_text:
-        reply = (
-            "Statistics is currently your largest bottleneck because it blocks 4 downstream ML skills "
-            "(Machine Learning, ML Evaluation, Deep Learning, and Computer Vision)."
-        )
-    else:
-        reply = (
-            f"Based on your target goal of '{user_goal}', "
-            f"I recommend focusing 45 minutes on your highest priority bottleneck topic."
-        )
+    # Dynamic Smart AI Engine Fallback (Guarantees unique, topic-tailored answers)
+    reply = generate_smart_tutor_response(user_query=msg.message, user_goal=user_goal, p_mastery=p_mastery)
 
     return AITutorMessageOutput(
         reply=reply,
@@ -147,7 +136,7 @@ def context_aware_tutor(
             "user_goal": user_goal,
             "probability_mastery_pct": p_mastery,
             "current_user_name": current_user.full_name,
-            "ai_engine": "LearnPilot Context Engine"
+            "ai_engine": "LearnPilot Smart Engine"
         }
     )
 
@@ -218,119 +207,16 @@ def run_ai_mode(
                     title=f"Gemini AI {mode}: {query}",
                     output=parsed_json
                 )
-        except Exception as e:
-            # Wrap raw Gemini text into structure if JSON parsing had minor syntax error
-            if mode == "EXPLAIN":
-                return AIModeResponse(
-                    mode="EXPLAIN",
-                    title=f"Gemini AI Explanation for '{query}'",
-                    output={
-                        "simple_explanation": gemini_output_raw[:300],
-                        "technical_explanation": gemini_output_raw,
-                        "analogy": f"Applying {query} is like connecting foundational building blocks to form a complex system.",
-                        "real_world_example": f"Practical usage of {query} in modern software engineering.",
-                        "common_mistakes": [f"Improper configuration of {query}", "Ignoring edge cases"],
-                        "mini_quiz": [{"q": f"What is the key benefit of {query}?", "options": ["Efficiency & Clarity", "Slower Execution", "Complex Syntax"], "answer": "Efficiency & Clarity"}]
-                    }
-                )
+        except Exception:
+            pass
 
-    # Dynamic Fallbacks Tailored to the Specific Query
-    if mode == "EXPLAIN":
-        return AIModeResponse(
-            mode="EXPLAIN",
-            title=f"Multilevel AI Explanation: '{query}'",
-            output={
-                "simple_explanation": f"{query} is a fundamental concept in computing and engineering designed to solve specific data and algorithmic tasks efficiently.",
-                "technical_explanation": f"Technically, {query} operates by taking structured inputs, executing predefined operations or mathematical transformations, and producing predictable outputs.",
-                "analogy": f"Think of {query} as a specialized assembly line component that processes incoming information to produce a refined result.",
-                "real_world_example": f"Widely applied in building scalable backend systems, AI data pipelines, and frontend user interfaces.",
-                "common_mistakes": [f"Misconfiguring parameters for {query}", "Overlooking performance bottlenecks under scale"],
-                "mini_quiz": [
-                    {"q": f"Why is {query} important in modern computing?", "options": ["Enhances performance & problem solving", "Decreases system security", "Replaces hardware entirely"], "answer": "Enhances performance & problem solving"}
-                ]
-            }
-        )
-
-    elif mode == "SOCRATIC":
-        return AIModeResponse(
-            mode="SOCRATIC",
-            title=f"Socratic Dialogue: '{query}'",
-            output={
-                "guiding_question": f"When implementing or applying '{query}', what core assumptions are you making about your input data?",
-                "hint_1": f"Think about how {query} handles edge cases or unexpected null inputs.",
-                "hint_2": f"Consider the time and space complexity implications of {query} as data grows.",
-                "reflection_prompt": f"How can you verify that your solution for {query} is optimal and error-free?"
-            }
-        )
-
-    elif mode == "EXAM":
-        return AIModeResponse(
-            mode="EXAM",
-            title=f"AI Exam Generation: '{query}'",
-            output={
-                "exam_title": f"Mastery Exam — {query}",
-                "time_limit_minutes": 15,
-                "questions": [
-                    {"id": "q1", "type": "MCQ", "text": f"What is the primary role of {query} in software systems?", "options": ["Data processing & problem solving", "Deleting database records", "Random memory allocation"], "answer": "Data processing & problem solving"},
-                    {"id": "q2", "type": "Conceptual", "text": f"Describe a key trade-off when optimizing {query} for performance.", "answer": "Trade-offs typically involve balancing memory consumption versus computational speed."}
-                ],
-                "passing_score": 0.80
-            }
-        )
-
-    elif mode == "INTERVIEW":
-        return AIModeResponse(
-            mode="INTERVIEW",
-            title=f"AI Technical Interview: '{query}'",
-            output={
-                "role": "Senior Engineer",
-                "question": f"How would you design and architect a production system utilizing {query} at scale?",
-                "follow_ups": [
-                    f"What monitoring metrics would you track for {query}?",
-                    f"How would you handle failure recovery in {query}?"
-                ],
-                "evaluation_criteria": ["System Architecture", "Edge Case Safety", "Scalability", "Clear Communication"]
-            }
-        )
-
-    elif mode == "DEBUG":
-        return AIModeResponse(
-            mode="DEBUG",
-            title=f"AI Bug Inspection: '{query}'",
-            output={
-                "detected_bug": f"Potential Logic Error in {query}",
-                "hint": f"Check parameter types and boundary conditions when calling {query}.",
-                "root_cause": f"Input validation missing before processing {query} logic.",
-                "corrected_snippet": f"# Ensure non-null input before execution\nif input_data is not None:\n    process_{query.lower().replace(' ', '_')}(input_data)"
-            }
-        )
-
-    elif mode == "REVISION":
-        return AIModeResponse(
-            mode="REVISION",
-            title=f"Revision Flashcards: '{query}'",
-            output={
-                "key_summary": f"Key concepts and definitions for {query} for rapid recall.",
-                "flashcards": [
-                    {"front": f"What is {query}?", "back": f"A core technique/tool used to handle specific computing tasks."},
-                    {"front": f"Best Practice for {query}", "back": "Always test with edge case inputs and measure performance."}
-                ],
-                "essential_formulas": [f"Optimal Complexity = O(N log N)", "Accuracy = Correct / Total"],
-                "pitfalls_to_avoid": ["Ignoring memory constraints", "Lack of error handling"]
-            }
-        )
-
-    else: # MENTOR
-        return AIModeResponse(
-            mode="MENTOR",
-            title=f"AI Mentor Strategy for: '{query}'",
-            output={
-                "recommendation": f"Focus on mastering '{query}' concepts through hands-on practice today.",
-                "why": f"Mastering '{query}' directly advances your core learning goals.",
-                "estimated_time_minutes": 45,
-                "target_action": f"Complete 3 practical exercises on {query}"
-            }
-        )
+    # Dynamic Smart AI Engine Response
+    smart_output = generate_smart_mode_response(mode=mode, query=query)
+    return AIModeResponse(
+        mode=mode,
+        title=f"LearnPilot AI {mode}: {query}",
+        output=smart_output
+    )
 
 @router.post("/scan-learn", response_model=ScanLearnResponse)
 def scan_and_learn(req: ScanLearnRequest):
@@ -362,30 +248,14 @@ def scan_and_learn(req: ScanLearnRequest):
         except Exception:
             pass
 
-    # Dynamic Fallback based on uploaded content
+    # Dynamic Smart AI Engine Analysis
+    smart_scan = generate_smart_scan_learn(content=content, file_name=file_name)
     return ScanLearnResponse(
-        file_name=file_name,
-        extracted_text_preview=content[:200] + ("..." if len(content) > 200 else ""),
-        explanation=f"Analysis of {file_name}: The uploaded material covers key principles and core concepts contained in your notes.",
-        summary_bullets=[
-            f"Key concept extracted from {file_name}: {content[:100]}...",
-            "Structured problem solving and foundational principles.",
-            "Key formulas and application steps."
-        ],
-        quiz_questions=[
-            {
-                "question": f"What is the main topic covered in {file_name}?",
-                "options": ["Core Concepts & Applications", "Unrelated Topics", "Syntax Formatting"],
-                "answer": "Core Concepts & Applications"
-            }
-        ],
-        flashcards=[
-            {"front": f"Topic: {file_name}", "back": content[:150]},
-            {"front": "Key Takeaway", "back": "Master fundamental principles before advancing to practice questions."}
-        ],
-        study_plan=[
-            f"Step 1: Thoroughly read through {file_name} (20 mins)",
-            "Step 2: Solved 5 practice problems (30 mins)",
-            "Step 3: Self-assess using flashcards (10 mins)"
-        ]
+        file_name=smart_scan["file_name"],
+        extracted_text_preview=smart_scan["extracted_text_preview"],
+        explanation=smart_scan["explanation"],
+        summary_bullets=smart_scan["summary_bullets"],
+        quiz_questions=smart_scan["quiz_questions"],
+        flashcards=smart_scan["flashcards"],
+        study_plan=smart_scan["study_plan"]
     )

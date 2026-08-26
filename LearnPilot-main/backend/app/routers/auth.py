@@ -6,6 +6,8 @@ from app.schemas import UserRegister, UserLogin, TokenResponse, UserOut
 from app.security import hash_password, verify_password, create_access_token
 from app.dependencies import get_current_user
 
+from app.models import User, LearnerProfile, AcademicProfile, AIPreferences, UserSettings
+
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 @router.post("/register", response_model=TokenResponse)
@@ -18,6 +20,7 @@ def register(user_in: UserRegister, db: Session = Depends(get_db)):
         email=user_in.email.lower().strip(),
         hashed_password=hash_password(user_in.password),
         full_name=user_in.full_name,
+        username=user_in.full_name.lower().replace(" ", "_"),
         xp=0,
         streak=0,
         level=1,
@@ -26,9 +29,17 @@ def register(user_in: UserRegister, db: Session = Depends(get_db)):
     db.add(user)
     db.flush()
 
-    # Create empty default profile
+    # Create associated default profiles & settings
     profile = LearnerProfile(user_id=user.id, onboarding_completed=False)
+    academic = AcademicProfile(user_id=user.id)
+    ai_prefs = AIPreferences(user_id=user.id)
+    settings = UserSettings(user_id=user.id)
+
     db.add(profile)
+    db.add(academic)
+    db.add(ai_prefs)
+    db.add(settings)
+
     db.commit()
     db.refresh(user)
 
@@ -39,6 +50,7 @@ def register(user_in: UserRegister, db: Session = Depends(get_db)):
         user_id=user.id,
         email=user.email,
         full_name=user.full_name,
+        student_id=user.student_id,
         xp=user.xp,
         streak=user.streak,
         level=user.level,
@@ -51,6 +63,16 @@ def login(credentials: UserLogin, db: Session = Depends(get_db)):
     if not user or not verify_password(credentials.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     
+    # Ensure profile records exist if registered before schema update
+    if not user.academic_profile:
+        db.add(AcademicProfile(user_id=user.id))
+    if not user.ai_preferences:
+        db.add(AIPreferences(user_id=user.id))
+    if not user.settings:
+        db.add(UserSettings(user_id=user.id))
+    db.commit()
+    db.refresh(user)
+
     token = create_access_token({"sub": user.id, "email": user.email})
     return TokenResponse(
         access_token=token,
@@ -58,6 +80,7 @@ def login(credentials: UserLogin, db: Session = Depends(get_db)):
         user_id=user.id,
         email=user.email,
         full_name=user.full_name,
+        student_id=user.student_id,
         xp=user.xp or 0,
         streak=user.streak or 0,
         level=user.level or 1,
