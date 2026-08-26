@@ -59,6 +59,9 @@ class User(Base):
     notifications = relationship("Notification", back_populates="user", cascade="all, delete-orphan")
     xp_transactions = relationship("XPTransaction", back_populates="user", cascade="all, delete-orphan")
     game_attempts = relationship("GameAttempt", back_populates="user", cascade="all, delete-orphan")
+    daily_missions = relationship("DailyMission", back_populates="user", cascade="all, delete-orphan")
+    topic_mastery_records = relationship("TopicMastery", back_populates="user", cascade="all, delete-orphan")
+    portfolio_projects = relationship("PortfolioProject", back_populates="user", cascade="all, delete-orphan")
 
 # 2. Learner Profiles
 class LearnerProfile(Base):
@@ -513,5 +516,69 @@ class GameAttempt(Base):
     created_at = Column(DateTime, default=utc_now)
 
     user = relationship("User", back_populates="game_attempts")
+
+# 26. Daily Missions
+class DailyMission(Base):
+    __tablename__ = "daily_missions"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    subject = Column(String(100), nullable=False) # e.g. DSA, Machine Learning, Java
+    topic = Column(String(100), nullable=False)   # e.g. Strings, Pandas, OOP
+    title = Column(String(255), nullable=False)   # e.g. Reverse String
+    description = Column(Text, nullable=True)
+    difficulty = Column(String(50), default="Medium") # Easy, Medium, Hard
+    estimated_minutes = Column(Integer, default=30)
+    priority = Column(String(50), default="High")     # High, Medium, Low
+    status = Column(String(50), default="Not Started") # Not Started, In Progress, Completed, Skipped, Overdue
+    progress_pct = Column(Float, default=0.0)
+    ai_why_reason = Column(Text, nullable=True)
+    date_assigned = Column(DateTime, default=utc_now)
+    completed_at = Column(DateTime, nullable=True)
+    time_spent_seconds = Column(Integer, default=0)
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="daily_missions")
+
+# 27. Topic Mastery
+class TopicMastery(Base):
+    __tablename__ = "topic_mastery"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    subject = Column(String(100), nullable=False)
+    topic = Column(String(100), nullable=False)
+    mastery_pct = Column(Float, default=0.0)
+    questions_attempted = Column(Integer, default=0)
+    questions_solved = Column(Integer, default=0)
+    accuracy_pct = Column(Float, default=0.0)
+    last_practiced_at = Column(DateTime, default=utc_now)
+    difficulty_level = Column(String(50), default="Medium")
+    is_weak = Column(Boolean, default=False)
+    ai_recommendation = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="topic_mastery_records")
+
+# 28. Portfolio Projects
+class PortfolioProject(Base):
+    __tablename__ = "portfolio_projects"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    name = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    technologies_json = Column(JSON, default=list) # e.g. ["Python", "YOLO", "Flask"]
+    github_url = Column(Text, nullable=True)
+    demo_url = Column(Text, nullable=True)
+    skills_demonstrated_json = Column(JSON, default=list)
+    status = Column(String(50), default="Completed") # Completed, In Progress, Planned
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="portfolio_projects")
+
 
 

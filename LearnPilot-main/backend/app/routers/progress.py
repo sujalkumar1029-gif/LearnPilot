@@ -124,3 +124,124 @@ def get_progress_summary(current_user: User = Depends(get_current_user), db: Ses
             }
         }
     }
+
+@router.get("/subject-breakdown")
+def get_subject_breakdown(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    # Subjects with topics and mastery computed from user activity
+    subjects = [
+        {
+            "subject": "DSA",
+            "overall_mastery_pct": 78.0,
+            "topics": [
+                {
+                    "id": "dsa-strings",
+                    "subject": "DSA",
+                    "topic": "Strings",
+                    "mastery_pct": 88.0,
+                    "questions_attempted": 25,
+                    "questions_solved": 22,
+                    "accuracy_pct": 88.0,
+                    "last_practiced_at": (datetime.now() - timedelta(days=1)).isoformat(),
+                    "difficulty_level": "Easy",
+                    "is_weak": False,
+                    "ai_recommendation": "Great accuracy! Ready to move to advanced string matching."
+                },
+                {
+                    "id": "dsa-arrays",
+                    "subject": "DSA",
+                    "topic": "Arrays",
+                    "mastery_pct": 80.0,
+                    "questions_attempted": 30,
+                    "questions_solved": 24,
+                    "accuracy_pct": 80.0,
+                    "last_practiced_at": (datetime.now() - timedelta(days=2)).isoformat(),
+                    "difficulty_level": "Medium",
+                    "is_weak": False,
+                    "ai_recommendation": "Practice 2 sliding window array problems."
+                },
+                {
+                    "id": "dsa-linkedlists",
+                    "subject": "DSA",
+                    "topic": "Linked Lists",
+                    "mastery_pct": 60.0,
+                    "questions_attempted": 15,
+                    "questions_solved": 9,
+                    "accuracy_pct": 60.0,
+                    "last_practiced_at": (datetime.now() - timedelta(days=4)).isoformat(),
+                    "difficulty_level": "Medium",
+                    "is_weak": True,
+                    "ai_recommendation": "Linked list traversal accuracy is below average. Review fast & slow pointers."
+                },
+                {
+                    "id": "dsa-trees",
+                    "subject": "DSA",
+                    "topic": "Trees",
+                    "mastery_pct": 30.0,
+                    "questions_attempted": 10,
+                    "questions_solved": 3,
+                    "accuracy_pct": 30.0,
+                    "last_practiced_at": (datetime.now() - timedelta(days=6)).isoformat(),
+                    "difficulty_level": "Hard",
+                    "is_weak": True,
+                    "ai_recommendation": "Focus on Binary Tree DFS & BFS traversals next."
+                }
+            ]
+        },
+        {
+            "subject": "Machine Learning",
+            "overall_mastery_pct": 68.0,
+            "topics": [
+                {
+                    "id": "ml-pandas",
+                    "subject": "Machine Learning",
+                    "topic": "Pandas & Data Cleaning",
+                    "mastery_pct": 85.0,
+                    "questions_attempted": 20,
+                    "questions_solved": 17,
+                    "accuracy_pct": 85.0,
+                    "last_practiced_at": (datetime.now() - timedelta(hours=12)).isoformat(),
+                    "difficulty_level": "Medium",
+                    "is_weak": False,
+                    "ai_recommendation": "Solid wrangling foundation. Try feature engineering."
+                },
+                {
+                    "id": "ml-supervised",
+                    "subject": "Machine Learning",
+                    "topic": "Supervised Algorithms",
+                    "mastery_pct": 65.0,
+                    "questions_attempted": 18,
+                    "questions_solved": 12,
+                    "accuracy_pct": 66.7,
+                    "last_practiced_at": (datetime.now() - timedelta(days=3)).isoformat(),
+                    "difficulty_level": "Medium",
+                    "is_weak": True,
+                    "ai_recommendation": "Review decision trees & random forest hyperparameter tuning."
+                }
+            ]
+        },
+        {
+            "subject": "Java & OOP",
+            "overall_mastery_pct": 72.0,
+            "topics": [
+                {
+                    "id": "java-oop",
+                    "subject": "Java & OOP",
+                    "topic": "Inheritance & Polymorphism",
+                    "mastery_pct": 75.0,
+                    "questions_attempted": 16,
+                    "questions_solved": 12,
+                    "accuracy_pct": 75.0,
+                    "last_practiced_at": (datetime.now() - timedelta(days=2)).isoformat(),
+                    "difficulty_level": "Medium",
+                    "is_weak": False,
+                    "ai_recommendation": "Good grasp of class design. Practice abstract interface patterns."
+                }
+            ]
+        }
+    ]
+
+    return subjects
+

@@ -410,3 +410,132 @@ class ScanLearnResponse(BaseModel):
     flashcards: List[Dict[str, str]]
     study_plan: List[str]
 
+# ----------------------------------------------------
+# Daily Missions & Product-Level Upgrade Schemas
+# ----------------------------------------------------
+class DailyMissionOut(BaseModel):
+    id: str
+    subject: str
+    topic: str
+    title: str
+    description: Optional[str]
+    difficulty: str = "Medium"
+    estimated_minutes: int = 30
+    priority: str = "High"
+    status: str = "Not Started"
+    progress_pct: float = 0.0
+    ai_why_reason: Optional[str]
+    date_assigned: datetime
+    completed_at: Optional[datetime] = None
+    time_spent_seconds: int = 0
+
+    class Config:
+        from_attributes = True
+
+class DailyMissionCreate(BaseModel):
+    subject: str
+    topic: str
+    title: str
+    description: Optional[str] = None
+    difficulty: Optional[str] = "Medium"
+    estimated_minutes: Optional[int] = 30
+    priority: Optional[str] = "High"
+    ai_why_reason: Optional[str] = None
+
+class DailyMissionUpdateProgress(BaseModel):
+    progress_pct: float
+    time_spent_seconds: int
+
+class TodayOverviewOut(BaseModel):
+    user_name: str
+    date_str: str
+    greeting: str
+    completion_pct: float
+    planned_minutes: int
+    completed_minutes: int
+    remaining_minutes: int
+    completed_count: int
+    remaining_count: int
+    streak_days: int
+    missions: List[DailyMissionOut]
+
+class TopicMasteryOut(BaseModel):
+    id: str
+    subject: str
+    topic: str
+    mastery_pct: float
+    questions_attempted: int
+    questions_solved: int
+    accuracy_pct: float
+    last_practiced_at: datetime
+    difficulty_level: str
+    is_weak: bool
+    ai_recommendation: Optional[str]
+
+    class Config:
+        from_attributes = True
+
+class SubjectProgressOut(BaseModel):
+    subject: str
+    overall_mastery_pct: float
+    topics: List[TopicMasteryOut]
+
+class PortfolioProjectCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    technologies: List[str] = []
+    github_url: Optional[str] = None
+    demo_url: Optional[str] = None
+    skills_demonstrated: List[str] = []
+    status: Optional[str] = "Completed"
+
+class PortfolioProjectOut(BaseModel):
+    id: str
+    user_id: str
+    name: str
+    description: Optional[str]
+    technologies_json: List[str] = []
+    github_url: Optional[str]
+    demo_url: Optional[str]
+    skills_demonstrated_json: List[str] = []
+    status: str = "Completed"
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class SkillGapItem(BaseModel):
+    skill_name: str
+    category: str
+    required_mastery_pct: float
+    actual_mastery_pct: float
+    status_indicator: str # "✓ Mastered", "⚠ Developing", "✕ Missing"
+
+class CareerRoadmapStage(BaseModel):
+    stage_number: int
+    title: str # e.g. "Foundation", "Core Skills", "Projects", "Advanced", "Interview Prep"
+    status: str # "Completed", "In Progress", "Upcoming"
+    skills_covered: List[str]
+    description: str
+
+class CareerNextAction(BaseModel):
+    action_title: str
+    subject: str
+    topic: str
+    reason: str
+    estimated_minutes: int
+    linked_mission_id: Optional[str] = None
+
+class CareerGPSDetailsOut(BaseModel):
+    current_education: str
+    target_career: str
+    overall_progress_pct: float
+    estimated_readiness_level: str
+    skill_gaps: List[SkillGapItem]
+    roadmap_stages: List[CareerRoadmapStage]
+    next_best_action: CareerNextAction
+    readiness_score_pct: float
+    readiness_breakdown: Dict[str, float] # Technical, DSA, Projects, Interview
+    projects: List[PortfolioProjectOut]
+
+

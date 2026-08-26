@@ -27,6 +27,7 @@ import AnalyticsView from '../components/views/AnalyticsView';
 import ProfileView from '../components/views/ProfileView';
 import CareerGPSView from '../components/views/CareerGPSView';
 import SettingsView from '../components/views/SettingsView';
+import DailyMissionHubView from '../components/views/DailyMissionHubView';
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -42,11 +43,11 @@ export default function Home() {
     'scan-learn': 'Scan & Learn OCR Analyzer',
     'ai-interview': 'AI Mock Interview Simulator',
     'games': 'Educational Games Arena',
-    'challenges': 'Daily Missions & Challenges',
+    'challenges': 'Daily Mission Hub',
     'leaderboard': 'Global XP Leaderboard',
     'analytics': 'Learning Progress & Analytics',
     'planner': 'AI Study Planner & Simulator',
-    'career': 'Career GPS',
+    'career': 'Career GPS Navigation System',
     'mistakes': 'AI Mistake Notebook',
     'resources': 'Explainable AI Recommendations',
     'profile': 'My Profile',
@@ -134,7 +135,7 @@ export default function Home() {
       case 'games':
         return <GamesView />;
       case 'challenges':
-        return <ChallengesView />;
+        return <DailyMissionHubView onNavigate={setActiveTab} />;
       case 'leaderboard':
         return <LeaderboardView />;
       case 'analytics':
@@ -142,7 +143,7 @@ export default function Home() {
       case 'planner':
         return <SimulatorView />;
       case 'career':
-        return <CareerGPSView />;
+        return <CareerGPSView onNavigate={setActiveTab} />;
       case 'mistakes':
         return <MistakeNotebookView />;
       case 'resources':

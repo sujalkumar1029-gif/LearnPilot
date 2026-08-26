@@ -15,6 +15,8 @@ export interface User {
   xp?: number;
   streak?: number;
   level?: number;
+  tasks_completed_count?: number;
+  problems_solved_count?: number;
   onboarding_completed?: boolean;
   created_at?: string;
   destination?: string;
@@ -63,6 +65,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         xp: meData.xp || 0,
         streak: meData.streak || 0,
         level: meData.level || 1,
+        tasks_completed_count: profileData?.tasks_completed_count || 0,
+        problems_solved_count: profileData?.problems_solved_count || 0,
         onboarding_completed: meData.onboarding_completed || profileData?.onboarding_completed || false,
         destination: profileData?.destination || profileData?.target_role || "AI / ML Engineer",
         target_role: profileData?.target_role || "AI / ML Engineer"
