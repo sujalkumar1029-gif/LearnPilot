@@ -1,0 +1,21 @@
+# Dependencies needed to import the app and run the test suite.
+# The full requirements.txt also pulls sentence-transformers (and torch, ~800 MB),
+# which the API and these tests do not import.
+
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.6.0
+pydantic-settings>=2.1.0
+email-validator>=2.1.0
+sqlalchemy>=2.0.25
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+python-multipart>=0.0.6
+pytest>=8.0.0
+pytest-asyncio>=0.23.5
+httpx>=0.26.0
+networkx>=3.2.1
+numpy>=1.26.3
+pandas>=2.2.0
+scikit-learn>=1.4.0
+python-dotenv>=1.0.1
